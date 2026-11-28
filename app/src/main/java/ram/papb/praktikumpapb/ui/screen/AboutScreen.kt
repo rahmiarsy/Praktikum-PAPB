@@ -20,7 +20,7 @@ fun AboutScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("About", style = MaterialTheme.typography.headlineMedium)
-        Text("I am such a handsome young man")
+        Text("Sociologist researcher who likes to travel the world")
         Button(onClick = onBack) {
             Text("Kembali")
         }

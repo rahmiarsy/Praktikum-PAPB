@@ -1,0 +1,7 @@
+package ram.papb.praktikumpapb.ui.home
+
+import ram.papb.praktikumpapb.data.model.Student
+
+data class HomeUiState(
+    val students: List<Student> = emptyList()
+)

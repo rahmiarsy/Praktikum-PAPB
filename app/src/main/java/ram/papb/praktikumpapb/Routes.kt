@@ -1,4 +1,4 @@
-package ram.papb.praktikumpapb
+package ram.papb.praktikumpapb.navigation
 
 object Routes {
     const val HOME = "home"

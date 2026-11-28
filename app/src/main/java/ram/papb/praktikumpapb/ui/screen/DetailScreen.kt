@@ -11,11 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ram.papb.praktikumpapb.ui.detail.DetailUiState
 
 @Composable
 fun DetailScreen(
-    studentId: Long,
-    onOpenProfile: () -> Unit,
+    uiState: DetailUiState,
     onBack: () -> Unit
 ) {
     Column(
@@ -24,12 +24,18 @@ fun DetailScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Detail", style = MaterialTheme.typography.headlineMedium)
-        Text("Student ID: $studentId")
-        Button(onClick = onOpenProfile) {
-            Text("Buka Profile")
+        Text("Detail Student", style = MaterialTheme.typography.headlineMedium)
+        when {
+            uiState.errorMessage != null -> Text(uiState.errorMessage)
+            uiState.student != null -> {
+                val student = uiState.student
+                Text("ID: ${student.id}")
+                Text("Nama: ${student.name}")
+                Text("Program: ${student.program}")
+                Text("Angkatan: ${student.year}")
+            }
         }
-        OutlinedButton(onClick = onBack) {
+        Button(onClick = onBack) {
             Text("Kembali")
         }
     }
