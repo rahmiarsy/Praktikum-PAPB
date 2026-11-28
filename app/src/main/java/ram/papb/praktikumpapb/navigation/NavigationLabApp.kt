@@ -2,7 +2,9 @@ package ram.papb.praktikumpapb.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -33,14 +35,17 @@ fun NavigationLabApp() {
             val viewModel: HomeViewModel = viewModel(
                 factory = HomeViewModel.factory(repository)
             )
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+
             HomeScreen(
-                uiState = viewModel.uiState,
+                uiState = uiState,
+                searchQuery = searchQuery,
                 onSearchQueryChange = viewModel::onSearchQueryChange,
-                onSearchClick = viewModel::searchStudents,
+                onRefresh = viewModel::refresh,
                 onOpenDetail = { id ->
                     navController.navigate(Routes.detail(id))
                 },
-                onRetry = viewModel::loadStudents,
                 onOpenProfile = {
                     navController.navigate(Routes.PROFILE)
                 },
@@ -59,11 +64,13 @@ fun NavigationLabApp() {
             val viewModel: DetailViewModel = viewModel(
                 factory = DetailViewModel.factory(repository)
             )
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
             LaunchedEffect(studentId) {
                 viewModel.loadStudent(studentId)
             }
             DetailScreen(
-                uiState = viewModel.uiState,
+                uiState = uiState,
                 onBack = { navController.popBackStack() }
             )
         }

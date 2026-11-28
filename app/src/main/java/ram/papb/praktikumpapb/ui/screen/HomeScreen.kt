@@ -14,10 +14,10 @@ import ram.papb.praktikumpapb.ui.home.HomeUiState
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onSearchClick: () -> Unit,
+    onRefresh: () -> Unit,
     onOpenDetail: (Long) -> Unit,
-    onRetry: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -27,24 +27,24 @@ fun HomeScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Daftar Mahasiswa", style = MaterialTheme.typography.headlineMedium)
-
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = onSearchQueryChange,
-                label = { Text("Cari nama...") },
-                singleLine = true,
-                modifier = Modifier.weight(1f)
-            )
-            Button(onClick = onSearchClick) {
-                Text("Cari")
+            Text("Daftar Mahasiswa", style = MaterialTheme.typography.headlineMedium)
+            Button(onClick = onRefresh) {
+                Text("Refresh")
             }
         }
+
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            label = { Text("Cari profil") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         when {
             uiState.isLoading -> {
@@ -63,7 +63,7 @@ fun HomeScreen(
                 ) {
                     Text(uiState.errorMessage)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = onRetry) {
+                    Button(onClick = onRefresh) {
                         Text("Coba Lagi")
                     }
                 }
