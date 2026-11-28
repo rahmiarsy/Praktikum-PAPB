@@ -20,7 +20,7 @@ fun ProfileScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Profile", style = MaterialTheme.typography.headlineMedium)
-        Text("Nama: Callisia Kallos")
+        Text("Nama: Freda")
         Button(onClick = onBack) {
             Text("Kembali")
         }
