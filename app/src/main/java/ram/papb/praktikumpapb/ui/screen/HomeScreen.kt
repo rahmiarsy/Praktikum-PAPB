@@ -20,6 +20,7 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onOpenDetail: (Long) -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenLocation: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -106,12 +107,15 @@ fun HomeScreen(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onOpenLocation) {
+                Text("Lokasi")
+            }
             OutlinedButton(onClick = onOpenProfile) {
-                Text("Buka Profile")
+                Text("Profile")
             }
             OutlinedButton(onClick = onOpenAbout) {
-                Text("Buka About")
+                Text("About")
             }
         }
     }
