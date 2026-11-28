@@ -1,16 +1,7 @@
 package ram.papb.praktikumpapb.ui.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +11,7 @@ import ram.papb.praktikumpapb.ui.detail.DetailUiState
 @Composable
 fun DetailScreen(
     uiState: DetailUiState,
+    onToggleFavorite: () -> Unit,
     onBack: () -> Unit
 ) {
     Column(
@@ -45,10 +37,17 @@ fun DetailScreen(
                 Text("ID: ${student.id}")
                 Text("Email: ${student.email}")
                 Text("University: ${student.university}")
+
+                Button(onClick = onToggleFavorite) {
+                    Text(
+                        if (uiState.isFavorite) "Hapus dari Favorit"
+                        else "Simpan ke Favorit"
+                    )
+                }
             }
         }
 
-        Button(onClick = onBack) {
+        OutlinedButton(onClick = onBack) {
             Text("Kembali")
         }
     }
