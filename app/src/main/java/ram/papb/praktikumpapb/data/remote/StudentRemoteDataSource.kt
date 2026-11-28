@@ -1,62 +1,13 @@
 package ram.papb.praktikumpapb.data.remote
 
 import ram.papb.praktikumpapb.data.remote.dto.UserDto
-import ram.papb.praktikumpapb.data.remote.dto.UserResponse
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class StudentRemoteDataSource(
     private val api: StudentApiService
 ) {
-    fun getStudents(callback: (Result<List<UserDto>>) -> Unit) {
-        api.getUsers().enqueue(object : Callback<UserResponse> {
-            override fun onResponse(call: Call<UserResponse>, response: Response<UserResponse>) {
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    callback(Result.success(body.users))
-                } else {
-                    callback(Result.failure(Exception("HTTP ${response.code()}")))
-                }
-            }
+    suspend fun getStudents(): List<UserDto> = api.getUsers(limit = 10).users
 
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
-                callback(Result.failure(t))
-            }
-        })
-    }
+    suspend fun getStudent(id: Long): UserDto = api.getUser(id)
 
-    fun getStudent(id: Long, callback: (Result<UserDto>) -> Unit) {
-        api.getUser(id).enqueue(object : Callback<UserDto> {
-            override fun onResponse(call: Call<UserDto>, response: Response<UserDto>) {
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    callback(Result.success(body))
-                } else {
-                    callback(Result.failure(Exception("HTTP ${response.code()}")))
-                }
-            }
-
-            override fun onFailure(call: Call<UserDto>, t: Throwable) {
-                callback(Result.failure(t))
-            }
-        })
-    }
-
-    fun searchStudents(query: String, callback: (Result<List<UserDto>>) -> Unit) {
-        api.searchUsers(query).enqueue(object : Callback<UserResponse> {
-            override fun onResponse(call: Call<UserResponse>, response: Response<UserResponse>) {
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    callback(Result.success(body.users))
-                } else {
-                    callback(Result.failure(Exception("HTTP ${response.code()}")))
-                }
-            }
-
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
-                callback(Result.failure(t))
-            }
-        })
-    }
+    suspend fun searchStudents(query: String): List<UserDto> = api.searchUsers(query).users
 }

@@ -1,62 +1,70 @@
 package ram.papb.praktikumpapb.ui.home
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import ram.papb.praktikumpapb.data.repository.StudentRepository
 
 class HomeViewModel(
     private val repository: StudentRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(HomeUiState())
-        private set
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     init {
-        loadStudents()
+        observeSearch()
     }
 
-    fun onSearchQueryChange(newQuery: String) {
-        uiState = uiState.copy(searchQuery = newQuery)
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
     }
 
-    fun loadStudents() {
-        uiState = uiState.copy(isLoading = true, errorMessage = null)
-        repository.getStudents { result ->
-            result
-                .onSuccess { data ->
-                    uiState = uiState.copy(students = data, isLoading = false, errorMessage = null)
-                }
-                .onFailure { error ->
-                    uiState = uiState.copy(
-                        isLoading = false,
-                        errorMessage = error.message ?: "Gagal mengambil data"
-                    )
+    @OptIn(FlowPreview::class)
+    private fun observeSearch() {
+        viewModelScope.launch {
+            searchQuery
+                .debounce(500)
+                .distinctUntilChanged()
+                .collectLatest { query ->
+                    fetchStudents(query)
                 }
         }
     }
 
-    fun searchStudents() {
-        val query = uiState.searchQuery.trim()
-        if (query.isEmpty()) {
-            loadStudents()
-            return
+    fun refresh() {
+        viewModelScope.launch {
+            fetchStudents(_searchQuery.value)
         }
+    }
 
-        uiState = uiState.copy(isLoading = true, errorMessage = null)
-        repository.searchStudents(query) { result ->
-            result
-                .onSuccess { data ->
-                    uiState = uiState.copy(students = data, isLoading = false, errorMessage = null)
-                }
-                .onFailure { error ->
-                    uiState = uiState.copy(
-                        isLoading = false,
-                        errorMessage = error.message ?: "Gagal mencari data"
-                    )
-                }
+    private suspend fun fetchStudents(query: String) {
+        _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+        try {
+            val data = if (query.isBlank()) {
+                repository.getStudents()
+            } else {
+                repository.searchStudents(query)
+            }
+            _uiState.value = HomeUiState(students = data)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _uiState.value = HomeUiState(
+                errorMessage = e.message ?: "Gagal memuat data"
+            )
         }
     }
 
