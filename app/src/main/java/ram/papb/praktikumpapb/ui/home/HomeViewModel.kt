@@ -18,8 +18,46 @@ class HomeViewModel(
         loadStudents()
     }
 
+    fun onSearchQueryChange(newQuery: String) {
+        uiState = uiState.copy(searchQuery = newQuery)
+    }
+
     fun loadStudents() {
-        uiState = HomeUiState(students = repository.getStudents())
+        uiState = uiState.copy(isLoading = true, errorMessage = null)
+        repository.getStudents { result ->
+            result
+                .onSuccess { data ->
+                    uiState = uiState.copy(students = data, isLoading = false, errorMessage = null)
+                }
+                .onFailure { error ->
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Gagal mengambil data"
+                    )
+                }
+        }
+    }
+
+    fun searchStudents() {
+        val query = uiState.searchQuery.trim()
+        if (query.isEmpty()) {
+            loadStudents()
+            return
+        }
+
+        uiState = uiState.copy(isLoading = true, errorMessage = null)
+        repository.searchStudents(query) { result ->
+            result
+                .onSuccess { data ->
+                    uiState = uiState.copy(students = data, isLoading = false, errorMessage = null)
+                }
+                .onFailure { error ->
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Gagal mencari data"
+                    )
+                }
+        }
     }
 
     companion object {

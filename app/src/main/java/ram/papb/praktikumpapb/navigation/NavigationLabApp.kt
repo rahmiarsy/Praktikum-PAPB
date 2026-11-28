@@ -9,8 +9,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import ram.papb.praktikumpapb.data.remote.RetrofitClient
+import ram.papb.praktikumpapb.data.remote.StudentRemoteDataSource
 import ram.papb.praktikumpapb.data.repository.DefaultStudentRepository
-import ram.papb.praktikumpapb.data.source.StudentLocalDataSource
 import ram.papb.praktikumpapb.ui.detail.DetailViewModel
 import ram.papb.praktikumpapb.ui.home.HomeViewModel
 import ram.papb.praktikumpapb.ui.screen.AboutScreen
@@ -20,8 +21,8 @@ import ram.papb.praktikumpapb.ui.screen.ProfileScreen
 
 @Composable
 fun NavigationLabApp() {
-    val dataSource = remember { StudentLocalDataSource() }
-    val repository = remember { DefaultStudentRepository(dataSource) }
+    val remoteDataSource = remember { StudentRemoteDataSource(RetrofitClient.apiService) }
+    val repository = remember { DefaultStudentRepository(remoteDataSource) }
     val navController = rememberNavController()
 
     NavHost(
@@ -34,9 +35,12 @@ fun NavigationLabApp() {
             )
             HomeScreen(
                 uiState = viewModel.uiState,
+                onSearchQueryChange = viewModel::onSearchQueryChange,
+                onSearchClick = viewModel::searchStudents,
                 onOpenDetail = { id ->
                     navController.navigate(Routes.detail(id))
                 },
+                onRetry = viewModel::loadStudents,
                 onOpenProfile = {
                     navController.navigate(Routes.PROFILE)
                 },
