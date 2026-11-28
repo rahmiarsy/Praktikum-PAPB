@@ -16,8 +16,10 @@ fun HomeScreen(
     uiState: HomeUiState,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
+    onToggleSort: () -> Unit,
     onRefresh: () -> Unit,
     onOpenDetail: (Long) -> Unit,
+    onOpenFavorites: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -45,6 +47,21 @@ fun HomeScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = uiState.sortAscending,
+                onClick = onToggleSort,
+                label = { Text(if (uiState.sortAscending) "Urutan: A-Z" else "Urutan: Default") }
+            )
+            Button(onClick = onOpenFavorites) {
+                Text("Favorit")
+            }
+        }
 
         when {
             uiState.isLoading -> {
